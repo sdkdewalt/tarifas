@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TARIFARIO ALIADOS | CASA ELECTRÓNICA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input, select, textarea {
+      text-transform: uppercase;
+    }
+    input::placeholder, textarea::placeholder {
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #e11d48;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ENCABEZADO -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl bg-rose-600 flex items-center justify-center text-white font-extrabold text-xl shadow-sm">
+          CE
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-extrabold text-lg sm:text-xl tracking-wide text-slate-900 leading-none">
+              CASA ELECTRÓNICA
+            </h1>
+            <span class="text-xs font-extrabold tracking-wider px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+              ALIADOS
+            </span>
+            <span id="syncStatus" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 flex items-center gap-1.5">
+              <i id="syncIcon" class="fa-solid fa-rotate text-[11px]"></i>
+              <span id="syncText">SINCRONIZANDO</span>
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 font-semibold mt-1">
+            LISTA DE SERVICIOS Y TARIFAS PREFERENCIALES
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="fetchAllyServices(true)" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+          <i class="fa-solid fa-rotate"></i> ACTUALIZAR
+        </button>
+        <a href="https://wa.me/573194500736" target="_blank" rel="noopener noreferrer" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide transition flex items-center gap-2 shadow-sm">
+          <i class="fa-brands fa-whatsapp text-base"></i> WHATSAPP
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1 flex flex-col gap-5">
+
+    <!-- BUSCADOR Y CONTADOR -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+      <div class="relative flex-1">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+        <input type="text" id="searchInput" oninput="handleUppercase(this); renderServices()" placeholder="BUSCAR SERVICIO, CONSOLA, TV, PORTÁTIL..." class="w-full bg-slate-50 border border-slate-300 focus:border-rose-600 focus:bg-white rounded-xl pl-11 pr-10 py-3 text-sm sm:text-base font-bold text-slate-900 outline-none transition">
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-2 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="text-xs font-extrabold text-slate-500 tracking-wider">SERVICIOS:</span>
+        <span id="serviceCountBadge" class="text-base font-extrabold text-rose-600">0</span>
+      </div>
+    </div>
+
+    <!-- FILTROS POR CATEGORÍA -->
+    <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto pb-1">
+      <button data-cat="TODAS" onclick="selectCategory('TODAS')" class="cat-chip shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide transition bg-rose-600 text-white shadow-sm">
+        TODAS
+      </button>
+      <button data-cat="COMPUTADORES" onclick="selectCategory('COMPUTADORES')" class="cat-chip shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide transition bg-white hover:bg-slate-100 text-slate-700 border border-slate-300">
+        COMPUTADORES
+      </button>
+      <button data-cat="CONSOLAS Y CONTROLES" onclick="selectCategory('CONSOLAS Y CONTROLES')" class="cat-chip shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide transition bg-white hover:bg-slate-100 text-slate-700 border border-slate-300">
+        CONSOLAS Y CONTROLES
+      </button>
+      <button data-cat="TELEVISORES" onclick="selectCategory('TELEVISORES')" class="cat-chip shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide transition bg-white hover:bg-slate-100 text-slate-700 border border-slate-300">
+        TELEVISORES
+      </button>
+      <button data-cat="SOFTWARE Y REMOTO" onclick="selectCategory('SOFTWARE Y REMOTO')" class="cat-chip shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide transition bg-white hover:bg-slate-100 text-slate-700 border border-slate-300">
+        SOFTWARE Y REMOTO
+      </button>
+      <button data-cat="ELECTRÓNICA GENERAL" onclick="selectCategory('ELECTRÓNICA GENERAL')" class="cat-chip shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide transition bg-white hover:bg-slate-100 text-slate-700 border border-slate-300">
+        ELECTRÓNICA GENERAL
+      </button>
+    </div>
+
+    <!-- LISTADO DE SERVICIOS (ORDEN ALFABÉTICO A - Z) -->
+    <div id="servicesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Tarjetas generadas dinámicamente -->
+    </div>
+
+    <!-- ESTADO VACÍO -->
+    <div id="emptyState" class="hidden bg-white border border-slate-200 rounded-2xl py-14 px-6 text-center shadow-sm">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto mb-3 text-slate-400">
+        <i class="fa-solid fa-magnifying-glass text-xl"></i>
+      </div>
+      <p class="text-slate-700 font-extrabold text-sm sm:text-base">NO SE ENCONTRARON SERVICIOS CON ESE FILTRO</p>
+      <p class="text-slate-500 text-xs sm:text-sm font-medium mt-1">PRUEBA CON OTRA PALABRA O SELECCIONA "TODAS".</p>
+    </div>
+
+  </main>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycby-pzNe0aKU3BpRuWNr-dXqGrEDwVtC4Bg0lYKqxjyjTo1wLDtPmb4i0w2em2Ol7GWCtQ/exec';
+    const CACHE_KEY = 'casa_electronica_aliados_vista_v1';
+
+    let allyServices = [];
+    let selectedCategory = 'TODAS';
+
+    function init() {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        try {
+          allyServices = JSON.parse(cached);
+          renderServices();
+        } catch (e) {
+          allyServices = [];
+        }
+      }
+      fetchAllyServices(false);
+    }
+
+    function saveCache() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(allyServices));
+    }
+
+    function setSyncState(state, label) {
+      const badge = document.getElementById('syncStatus');
+      const icon = document.getElementById('syncIcon');
+      const text = document.getElementById('syncText');
+      text.textContent = label;
+
+      if (state === 'syncing') {
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5';
+        icon.className = 'fa-solid fa-rotate fa-spin text-[11px]';
+      } else if (state === 'ok') {
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5';
+        icon.className = 'fa-solid fa-circle-check text-[11px]';
+      } else {
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1.5';
+        icon.className = 'fa-solid fa-triangle-exclamation text-[11px]';
+      }
+    }
+
+    async function fetchAllyServices(notify = false) {
+      setSyncState('syncing', 'ACTUALIZANDO');
+      try {
+        const res = await fetch(`${API_URL}?mode=ALIADO&t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          throw new Error(data.error || 'ERROR DE CONEXIÓN');
+        }
+
+        const rawList = Array.isArray(data.services) ? data.services : [];
+        allyServices = rawList
+          .filter(s => String(s.visibleAlly || 'SI').toUpperCase() !== 'NO')
+          .map(s => ({
+            id: String(s.id),
+            category: String(s.category || 'ELECTRÓNICA GENERAL').toUpperCase(),
+            name: String(s.name || '').toUpperCase(),
+            note: String(s.note || '').toUpperCase(),
+            priceAlly: Number(String(s.priceAlly || 0).replace(/\D/g, '')) || 0
+          }));
+
+        saveCache();
+        renderServices();
+        setSyncState('ok', 'ACTUALIZADO');
+      } catch (err) {
+        console.error(err);
+        setSyncState('error', 'SIN CONEXIÓN');
+      }
+    }
+
+    function handleUppercase(el) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      el.value = el.value.toUpperCase();
+      el.setSelectionRange(start, end);
+    }
+
+    function formatCOP(amount) {
+      const num = Math.ceil(Number(amount || 0) / 100) * 100;
+      return '$ ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-chip').forEach(btn => {
+        const isActive = btn.dataset.cat === cat;
+        btn.className = isActive
+          ? 'cat-chip shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide transition bg-rose-600 text-white shadow-sm'
+          : 'cat-chip shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide transition bg-white hover:bg-slate-100 text-slate-700 border border-slate-300';
+      });
+      renderServices();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      renderServices();
+    }
+
+    function renderServices() {
+      const query = document.getElementById('searchInput').value.trim().toUpperCase();
+      const list = document.getElementById('servicesList');
+      const emptyState = document.getElementById('emptyState');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const countBadge = document.getElementById('serviceCountBadge');
+
+      clearBtn.classList.toggle('hidden', query.length === 0);
+
+      const filtered = allyServices
+        .filter(s => {
+          const matchCat = selectedCategory === 'TODAS' || s.category === selectedCategory;
+          const matchQuery = !query ||
+            s.name.includes(query) ||
+            (s.note && s.note.includes(query)) ||
+            s.category.includes(query);
+          return matchCat && matchQuery;
+        })
+        .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'es', { sensitivity: 'base' }));
+
+      countBadge.textContent = filtered.length;
+      list.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      filtered.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-slate-200 hover:border-rose-300 rounded-2xl p-5 shadow-sm transition flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+
+        card.innerHTML = `
+          <div class="flex-1 min-w-0">
+            <span class="inline-block text-[11px] font-extrabold tracking-wider px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200 mb-2">
+              ${s.category}
+            </span>
+            <h2 class="font-extrabold text-base sm:text-lg text-slate-900 leading-snug">
+              ${s.name}
+            </h2>
+            ${s.note ? `<p class="text-xs sm:text-sm text-slate-500 font-medium mt-1 leading-relaxed">${s.note}</p>` : ''}
+          </div>
+
+          <div class="sm:text-right shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+            <span class="block text-[11px] font-extrabold tracking-wider text-rose-600">
+              PRECIO ALIADO
+            </span>
+            <span class="text-xl sm:text-2xl font-extrabold text-slate-900">
+              ${formatCOP(s.priceAlly)}
+            </span>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
